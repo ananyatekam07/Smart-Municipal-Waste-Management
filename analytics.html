@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Waste Analytics</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<style>
+.chart-box { min-height: 400px; }
+canvas { max-height: 350px; }
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="nav">
+<h2>📊 Waste Analytics</h2>
+<ul>
+<li><a href="{{ url_for('home') }}">Dashboard</a></li>
+<li><a href="{{ url_for('analytics') }}">Analytics</a></li>
+<li><a href="{{ url_for('complaints') }}">Complaints</a></li>
+<li><a href="{{ url_for('admin') }}">Admin</a></li>
+</ul>
+</div>
+</header>
+
+<section class="analytics">
+
+<div class="chart-grid">
+
+<div class="chart-box">
+<h3>Daily Waste</h3>
+<canvas id="dailyChart" width="400" height="200"></canvas>
+</div>
+
+<div class="chart-box">
+<h3>Waste Types</h3>
+<canvas id="typeChart" width="400" height="200"></canvas>
+</div>
+
+<div class="chart-box">
+<h3>Collection Frequency</h3>
+<canvas id="monthlyChart" width="400" height="200"></canvas>
+</div>
+
+<div class="chart-box">
+<h3>Waste Composition</h3>
+<canvas id="truckChart" width="400" height="200"></canvas>
+</div>
+
+</div>
+
+</section>
+
+<section class="analytics-data">
+    <h2>Recent Waste Records</h2>
+    <div id="analytics-table"></div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='analytics.js') }}"></script>
+
+</body>
+</html>

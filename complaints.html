@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Citizen Complaints</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<style>
+.complaints-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    padding: 30px;
+}
+.complaint-form {
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+.complaint-form h3 {
+    color: #0a5c8c;
+    margin-bottom: 20px;
+}
+.form-group {
+    margin-bottom: 15px;
+}
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+    color: #333;
+}
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-family: Arial;
+    box-sizing: border-box;
+}
+.form-group textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+.submit-btn {
+    background: #0a5c8c;
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    width: 100%;
+    font-size: 16px;
+    font-weight: bold;
+}
+.submit-btn:hover {
+    background: #063d5c;
+}
+.complaints-list {
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+.complaints-list h3 {
+    color: #0a5c8c;
+    margin-bottom: 20px;
+}
+.complaint-item {
+    border-left: 4px solid #0a5c8c;
+    padding: 15px;
+    margin-bottom: 15px;
+    background: #f9f9f9;
+    border-radius: 5px;
+}
+.complaint-item .complaint-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+.complaint-item .complaint-name {
+    font-weight: bold;
+    color: #0a5c8c;
+}
+.complaint-item .complaint-status {
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+.status-pending {
+    background: #fff3cd;
+    color: #856404;
+}
+.status-resolved {
+    background: #d4edda;
+    color: #155724;
+}
+.complaint-item .complaint-meta {
+    font-size: 12px;
+    color: #666;
+    margin-bottom: 8px;
+}
+.complaint-item .complaint-category {
+    display: inline-block;
+    background: #0a5c8c;
+    color: white;
+    padding: 3px 8px;
+    border-radius: 3px;
+    font-size: 11px;
+    margin-right: 8px;
+}
+.complaint-item .complaint-description {
+    color: #333;
+    font-size: 14px;
+}
+.no-complaints {
+    text-align: center;
+    color: #999;
+    padding: 40px 20px;
+}
+@media (max-width: 768px) {
+    .complaints-container {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="nav">
+<h2>🧾 Complaint Portal</h2>
+<ul>
+<li><a href="{{ url_for('home') }}">Dashboard</a></li>
+<li><a href="{{ url_for('analytics') }}">Analytics</a></li>
+<li><a href="{{ url_for('complaints') }}">Complaints</a></li>
+<li><a href="{{ url_for('admin') }}">Admin</a></li>
+</ul>
+</div>
+</header>
+
+<div class="complaints-container">
+    <div class="complaint-form">
+        <h3>📝 Report Waste Issue</h3>
+        <form id="complaintForm">
+            <div class="form-group">
+                <label for="name">Your Name</label>
+                <input type="text" id="name" placeholder="Enter your name" required>
+            </div>
+            <div class="form-group">
+                <label for="area">Area/Location</label>
+                <input type="text" id="area" placeholder="e.g., Sun City, Pune" required>
+            </div>
+            <div class="form-group">
+                <label for="category">Issue Category</label>
+                <select id="category" required>
+                    <option value="">Select an option</option>
+                    <option value="Missed Pickup">Missed Pickup</option>
+                    <option value="Overflowing Bin">Overflowing Bin</option>
+                    <option value="Illegal Dumping">Illegal Dumping</option>
+                    <option value="Foul Odor">Foul Odor</option>
+                    <option value="Damaged Equipment">Damaged Equipment</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="description">Describe the Issue</label>
+                <textarea id="description" placeholder="Please provide details about the issue..." required></textarea>
+            </div>
+            <button type="submit" class="submit-btn">Submit Complaint</button>
+        </form>
+    </div>
+
+    <div class="complaints-list">
+        <h3>📋 Recent Complaints</h3>
+        <div id="complaintsList"></div>
+    </div>
+</div>
+
+<script>
+const form = document.getElementById('complaintForm');
+const complaintsList = document.getElementById('complaintsList');
+
+form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const complaint = {
+        name: document.getElementById('name').value,
+        area: document.getElementById('area').value,
+        category: document.getElementById('category').value,
+        description: document.getElementById('description').value
+    };
+    
+    try {
+        const response = await fetch('/complaints', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(complaint)
+        });
+        
+        if (response.ok) {
+            alert('Complaint submitted successfully!');
+            form.reset();
+            loadComplaints();
+        } else {
+            alert('Error submitting complaint. Please try again.');
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Error submitting complaint.');
+    }
+});
+
+async function loadComplaints() {
+    try {
+        const response = await fetch('/api/complaints');
+        const complaints = await response.json();
+        
+        if (complaints.length === 0) {
+            complaintsList.innerHTML = '<div class="no-complaints">No complaints yet</div>';
+            return;
+        }
+        
+        complaintsList.innerHTML = complaints.reverse().map(complaint => `
+            <div class="complaint-item">
+                <div class="complaint-header">
+                    <span class="complaint-name">👤 ${complaint.name}</span>
+                    <span class="complaint-status ${complaint.status === 'Pending' ? 'status-pending' : 'status-resolved'}">
+                        ${complaint.status}
+                    </span>
+                </div>
+                <div class="complaint-meta">
+                    📍 ${complaint.area} | 🕐 ${complaint.submitted_at}
+                </div>
+                <span class="complaint-category">${complaint.category}</span>
+                <div class="complaint-description">
+                    ${complaint.description}
+                </div>
+            </div>
+        `).join('');
+    } catch (error) {
+        console.error('Error loading complaints:', error);
+    }
+}
+
+loadComplaints();
+setInterval(loadComplaints, 5000);
+</script>
+
+</body>
+</html>

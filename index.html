@@ -1,0 +1,108 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Waste Monitoring Dashboard</title>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+</head>
+<body>
+
+<header>
+<div class="nav">
+<h2>♻ Smart Waste Monitoring</h2>
+<ul>
+<li><a href="{{ url_for('home') }}">Dashboard</a></li>
+<li><a href="{{ url_for('analytics') }}">Analytics</a></li>
+<li><a href="{{ url_for('complaints') }}">Complaints</a></li>
+<li><a href="{{ url_for('admin') }}">Admin</a></li>
+</ul>
+</div>
+</header>
+
+<section class="dashboard">
+
+<div id="connection-status" style="text-align: center; margin-bottom: 20px; font-weight: bold;">
+    Checking database connection...
+</div>
+
+<div class="card">
+<h3>Total Waste Today</h3>
+<p id="wasteCounter">0 kg</p>
+</div>
+
+<div class="card">
+<h3>Active Trucks</h3>
+<p>12</p>
+</div>
+
+<div class="card">
+<h3>Areas Covered</h3>
+<p>18</p>
+</div>
+
+<div class="card">
+<h3>Pending Pickups</h3>
+<p>5</p>
+</div>
+
+</section>
+
+<div class="query-section" style="margin-top: 20px; text-align: center;">
+<h3>Query Waste Data by Locality</h3>
+<input type="text" id="locality-input" placeholder="Enter locality (e.g., Sun City, Pune)" style="padding: 10px; width: 300px;">
+<button type="button" onclick="queryLocality()" style="padding: 10px 20px;">Search</button>
+<div id="query-results" style="margin-top: 20px;"></div>
+</div>
+
+<section class="map-section">
+<h2>Waste Collection Map</h2>
+<div id="map" style="height: 400px;"></div>
+</section>
+
+<section class="collection-status">
+
+<h2>Collection Status</h2>
+
+<div class="status-card">
+<p>Pune City Center</p>
+<div class="progress">
+<div class="bar completed" style="width:100%">Completed</div>
+</div>
+</div>
+
+<div class="status-card">
+<p>Katraj</p>
+<div class="progress">
+<div class="bar progressbar" style="width:65%">In Progress</div>
+</div>
+</div>
+
+<div class="status-card">
+<p>Kondhwa</p>
+<div class="progress">
+<div class="bar pending" style="width:20%">Pending</div>
+</div>
+</div>
+
+<div class="status-card">
+<p> Pashan</p>
+<div class="progress">
+<div class="bar progressbar" style="width:65%">In Progress</div>
+</div>
+</div>
+
+</section>
+
+<footer>
+<p>© 2026 Smart Waste Monitoring System</p>
+</footer>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>
